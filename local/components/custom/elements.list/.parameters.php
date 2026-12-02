@@ -54,12 +54,6 @@ $arComponentParameters = [
 			"ADDITIONAL_VALUES" => "Y",
 			"REFRESH" => "Y",
 		],
-		"FILTER_NAME" => [
-			"PARENT" => "DATA_SOURCE",
-			"NAME" => GetMessage("T_IBLOCK_FILTER"),
-			"TYPE" => "STRING",
-			"DEFAULT" => "",
-		],
 		"CACHE_TIME"  =>  ["DEFAULT"=>36000000],
 	],
 ];

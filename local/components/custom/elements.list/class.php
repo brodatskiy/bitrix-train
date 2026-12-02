@@ -16,8 +16,12 @@ class MyComponent extends CBitrixComponent
     public function onPrepareComponentParams($arParams)
     {
         $arParams['CACHE_TIME'] = (int)($arParams['CACHE_TIME'] ?? 3600);
-        $arParams["IBLOCK_TYPE"] = trim($arParams["IBLOCK_TYPE"]) ?? null;
-        $arParams["IBLOCK_ID"] = trim($arParams["IBLOCK_ID"]) ?? null;
+
+        $arParams['IBLOCK_TYPE'] = trim($arParams['IBLOCK_TYPE'] ?? '');
+        $arParams['IBLOCK_ID'] = trim($arParams['IBLOCK_ID'] ?? '');
+        $arParams['FILTER'] = is_array($arParams['FILTER'] ?? null)
+            ? $arParams['FILTER']
+            : [];
 
         return $arParams;
     }
@@ -39,7 +43,7 @@ class MyComponent extends CBitrixComponent
     private function getItems()
     {
         //SELECT
-        $arSelect = array_merge($this->arParams["FIELD_CODE"], array(
+        $arSelect = array(
             "ID",
             "IBLOCK_ID",
             "IBLOCK_SECTION_ID",
@@ -53,16 +57,15 @@ class MyComponent extends CBitrixComponent
             "PREVIEW_TEXT",
             "PREVIEW_TEXT_TYPE",
             "PREVIEW_PICTURE",
-        ));
-        //WHERE
-        $arFilter = $this->getArFilter();
+        );
 
         //ORDER BY
         $arSort['ID'] = 'DESC';
+
         $this->arResult["ITEMS"] = [];
         $this->arResult["ELEMENTS"] = [];
 
-        $rsElement = CIBlockElement::GetList($arSort, $arFilter, false, false, $arSelect);
+        $rsElement = CIBlockElement::GetList($arSort, $this->getArFilter(), false, false, $arSelect);
 
         while ($row = $rsElement->Fetch()) {
             $id = (int)$row['ID'];
@@ -73,10 +76,9 @@ class MyComponent extends CBitrixComponent
 
             $this->arResult["ELEMENTS"][] = $id;
         }
-//        ddebug($this->arResult);
     }
 
-    private function getArFilter()
+    private function getArFilter(): array
     {
         $arFilter = array(
             "IBLOCK_ID" => array_keys($this->iBlocks),
@@ -85,7 +87,10 @@ class MyComponent extends CBitrixComponent
             "CHECK_PERMISSIONS" => $this->arParams['CHECK_PERMISSIONS'] ? "Y" : "N",
         );
 
-        return $arFilter;
+        return array_merge(
+            $this->arParams['FILTER'],
+            $arFilter
+        );
     }
 
     private function getIBlocks(): array
@@ -96,7 +101,7 @@ class MyComponent extends CBitrixComponent
             '=ACTIVE' => 'Y',
         ];
 
-        if ($this->arParams["IBLOCK_ID"]) {
+        if (!empty($this->arParams["IBLOCK_ID"])) {
             $arFilter['=ID'] = (int)$this->arParams["IBLOCK_ID"];
         } else {
             $arFilter['=IBLOCK_TYPE_ID'] = $this->arParams["IBLOCK_TYPE"];
