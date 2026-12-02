@@ -1,6 +1,6 @@
 <?
 $arTemplate = array (
-  'NAME' => 'my_custom',
+  'NAME' => 'custom',
   'DESCRIPTION' => '',
   'SORT' => '',
   'TYPE' => '',
