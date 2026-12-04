@@ -54,6 +54,18 @@ $arComponentParameters = [
 			"ADDITIONAL_VALUES" => "Y",
 			"REFRESH" => "Y",
 		],
+		"FILTER_NAME" => [
+			"PARENT" => "DATA_SOURCE",
+			"NAME" => GetMessage("T_IBLOCK_FILTER_NAME"),
+			"TYPE" => "STRING",
+			"DEFAULT" => "",
+		],
+        "FILTER_ACTIVE" => [
+            "PARENT" => "DATA_SOURCE",
+            "NAME" => GetMessage("T_IBLOCK_FILTER_ACTIVE"),
+            "TYPE" => "CHECKBOX",
+            "DEFAULT" => "",
+        ],
 		"CACHE_TIME"  =>  ["DEFAULT"=>36000000],
 	],
 ];

@@ -19,19 +19,24 @@ class MyComponent extends CBitrixComponent
 
         $arParams['IBLOCK_TYPE'] = trim($arParams['IBLOCK_TYPE'] ?? '');
         $arParams['IBLOCK_ID'] = trim($arParams['IBLOCK_ID'] ?? '');
-        $arParams['FILTER'] = is_array($arParams['FILTER'] ?? null)
-            ? $arParams['FILTER']
-            : [];
+
+        $this->prepareFilterParams($arParams);
 
         return $arParams;
     }
 
     public function executeComponent()
     {
-        if ($this->startResultCache()) {
-            $this->iBlocks = $this->getIBlocks();
-            $this->initResult();
-            $this->includeComponentTemplate();
+        try {
+            if ($this->startResultCache()) {
+                $this->checkParams();
+
+                $this->iBlocks = $this->getIBlocks();
+                $this->initResult();
+                $this->includeComponentTemplate();
+            }
+        } catch (\Exception $e) {
+            ShowError($e->getMessage());
         }
     }
 
@@ -71,6 +76,7 @@ class MyComponent extends CBitrixComponent
             $id = (int)$row['ID'];
             $iblockId = (int)$row['IBLOCK_ID'];
 
+            // Компонент должен группировать элементы в $arResult['ITEMS'] по ID инфоблоков, из которых они были получены
             $this->arResult["ITEMS"][$iblockId]["ELEMENTS"][$id] = $row;
             $this->arResult["ITEMS"][$iblockId]["IBLOCK_INFO"] = $this->iBlocks[$iblockId] ?? [];
 
@@ -100,10 +106,11 @@ class MyComponent extends CBitrixComponent
         $arFilter = [
             '=ACTIVE' => 'Y',
         ];
-
+        // Если ID инфоблока передан, компонент получает элементы только этого инфоблока(по сути, обычный news.list)
         if (!empty($this->arParams["IBLOCK_ID"])) {
             $arFilter['=ID'] = (int)$this->arParams["IBLOCK_ID"];
         } else {
+            // Компонент должен уметь получать все злементы только по типу инфоблока(без ID конкретного инфоблока)
             $arFilter['=IBLOCK_TYPE_ID'] = $this->arParams["IBLOCK_TYPE"];
         }
 
@@ -119,5 +126,25 @@ class MyComponent extends CBitrixComponent
         }
 
         return $arIBlocks;
+    }
+
+    // (Дополнительно) Добавить проверку вводимых параметров и вывод ошибок через ShowError.
+    private function checkParams(): void
+    {
+        if (empty($this->arParams['IBLOCK_TYPE'])) {
+            throw new \Exception('Не указан тип инфоблока');
+        }
+    }
+
+    // (Дополнительно) Добавить поддержку фильтрации по полям.
+    private function prepareFilterParams(&$arParams): void
+    {
+        $arParams['FILTER_NAME'] = trim($arParams['FILTER_NAME'] ?? '');
+        $arParams["FILTER_ACTIVE"] = ($arParams["FILTER_ACTIVE"] ?? '') === 'N' ? 'N' : 'Y';
+
+        $arParams["FILTER"] = [
+            '%NAME' => $arParams['FILTER_NAME'],
+            '=ACTIVE'=>$arParams['FILTER_ACTIVE'],
+        ];
     }
 }
