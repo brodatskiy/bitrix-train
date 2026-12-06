@@ -7,23 +7,23 @@ class CIBlockPropertyCProp
     private static $showedCss = false;
     private static $showedJs = false;
 
-    public function GetUserTypeDescription()
+    public static function GetUserTypeDescription()
     {
         return array(
-            'PROPERTY_TYPE' => 'S',
-            'USER_TYPE' => 'C',
-            'DESCRIPTION' => Loc::getMessage('IEX_CPROP_DESC'),
-            'GetPropertyFieldHtml' => array(__CLASS__,  'GetPropertyFieldHtml'),
-            'ConvertToDB' => array(__CLASS__, 'ConvertToDB'),
-            'ConvertFromDB' => array(__CLASS__,  'ConvertFromDB'),
-            'GetSettingsHTML' => array(__CLASS__, 'GetSettingsHTML'),
-            'PrepareSettings' => array(__CLASS__, 'PrepareUserSettings'),
-            'GetLength' => array(__CLASS__, 'GetLength'),
-            'GetPublicViewHTML' => array(__CLASS__, 'GetPublicViewHTML')
+                'PROPERTY_TYPE' => 'S',
+                'USER_TYPE' => 'C',
+                'DESCRIPTION' => Loc::getMessage('IEX_CPROP_DESC'),
+                'GetPropertyFieldHtml' => array(__CLASS__, 'GetPropertyFieldHtml'),
+                'ConvertToDB' => array(__CLASS__, 'ConvertToDB'),
+                'ConvertFromDB' => array(__CLASS__, 'ConvertFromDB'),
+                'GetSettingsHTML' => array(__CLASS__, 'GetSettingsHTML'),
+                'PrepareSettings' => array(__CLASS__, 'PrepareUserSettings'),
+                'GetLength' => array(__CLASS__, 'GetLength'),
+                'GetPublicViewHTML' => array(__CLASS__, 'GetPublicViewHTML')
         );
     }
 
-    public function GetPropertyFieldHtml($arProperty, $value, $strHTMLControlName)
+    public static function GetPropertyFieldHtml($arProperty, $value, $strHTMLControlName)
     {
         $hideText = Loc::getMessage('IEX_CPROP_HIDE_TEXT');
         $clearText = Loc::getMessage('IEX_CPROP_CLEAR_TEXT');
@@ -31,35 +31,30 @@ class CIBlockPropertyCProp
         self::showCss();
         self::showJs();
 
-        if(!empty($arProperty['USER_TYPE_SETTINGS'])){
+        if (!empty($arProperty['USER_TYPE_SETTINGS'])) {
             $arFields = self::prepareSetting($arProperty['USER_TYPE_SETTINGS']);
-        }
-        else{
-            return '<span>'.Loc::getMessage('IEX_CPROP_ERROR_INCORRECT_SETTINGS').'</span>';
+        } else {
+            return '<span>' . Loc::getMessage('IEX_CPROP_ERROR_INCORRECT_SETTINGS') . '</span>';
         }
 
         $result = '';
-        $result .= '<div class="mf-gray"><a class="cl mf-toggle">'.$hideText.'</a>';
-        if($arProperty['MULTIPLE'] === 'Y'){
-            $result .= ' | <a class="cl mf-delete">'.$clearText.'</a></div>';
+        $result .= '<div class="mf-gray"><a class="cl mf-toggle">' . $hideText . '</a>';
+        if ($arProperty['MULTIPLE'] === 'Y') {
+            $result .= ' | <a class="cl mf-delete">' . $clearText . '</a></div>';
         }
         $result .= '<table class="mf-fields-list active">';
 
 
-        foreach ($arFields as $code => $arItem){
-            if($arItem['TYPE'] === 'string'){
+        foreach ($arFields as $code => $arItem) {
+            if ($arItem['TYPE'] === 'string') {
                 $result .= self::showString($code, $arItem['TITLE'], $value, $strHTMLControlName);
-            }
-            else if($arItem['TYPE'] === 'file'){
+            } else if ($arItem['TYPE'] === 'file') {
                 $result .= self::showFile($code, $arItem['TITLE'], $value, $strHTMLControlName);
-            }
-            else if($arItem['TYPE'] === 'text'){
+            } else if ($arItem['TYPE'] === 'text') {
                 $result .= self::showTextarea($code, $arItem['TITLE'], $value, $strHTMLControlName);
-            }
-            else if($arItem['TYPE'] === 'date'){
+            } else if ($arItem['TYPE'] === 'date') {
                 $result .= self::showDate($code, $arItem['TITLE'], $value, $strHTMLControlName);
-            }
-            else if($arItem['TYPE'] === 'element'){
+            } else if ($arItem['TYPE'] === 'element') {
                 $result .= self::showBindElement($code, $arItem['TITLE'], $value, $strHTMLControlName);
             }
         }
@@ -77,16 +72,16 @@ class CIBlockPropertyCProp
     public static function GetSettingsHTML($arProperty, $strHTMLControlName, &$arPropertyFields)
     {
         $btnAdd = Loc::getMessage('IEX_CPROP_SETTING_BTN_ADD');
-        $settingsTitle =  Loc::getMessage('IEX_CPROP_SETTINGS_TITLE');
+        $settingsTitle = Loc::getMessage('IEX_CPROP_SETTINGS_TITLE');
 
         $arPropertyFields = array(
-            'USER_TYPE_SETTINGS_TITLE' => $settingsTitle,
-            'HIDE' => array('ROW_COUNT', 'COL_COUNT', 'DEFAULT_VALUE', 'SEARCHABLE', 'SMART_FILTER', 'WITH_DESCRIPTION', 'FILTRABLE', 'MULTIPLE_CNT', 'IS_REQUIRED'),
-            'SET' => array(
-                'MULTIPLE_CNT' => 1,
-                'SMART_FILTER' => 'N',
-                'FILTRABLE' => 'N',
-            ),
+                'USER_TYPE_SETTINGS_TITLE' => $settingsTitle,
+                'HIDE' => array('ROW_COUNT', 'COL_COUNT', 'DEFAULT_VALUE', 'SEARCHABLE', 'SMART_FILTER', 'WITH_DESCRIPTION', 'FILTRABLE', 'MULTIPLE_CNT', 'IS_REQUIRED'),
+                'SET' => array(
+                        'MULTIPLE_CNT' => 1,
+                        'SMART_FILTER' => 'N',
+                        'FILTRABLE' => 'N',
+                ),
         );
 
         self::showJsForSetting($strHTMLControlName["NAME"]);
@@ -96,24 +91,24 @@ class CIBlockPropertyCProp
             <table id="many-fields-table" class="many-fields-table internal">        
                 <tr valign="top" class="heading mf-setting-title">
                    <td>XML_ID</td>
-                   <td>'.Loc::getMessage('IEX_CPROP_SETTING_FIELD_TITLE').'</td>
-                   <td>'.Loc::getMessage('IEX_CPROP_SETTING_FIELD_SORT').'</td>
-                   <td>'.Loc::getMessage('IEX_CPROP_SETTING_FIELD_TYPE').'</td>
+                   <td>' . Loc::getMessage('IEX_CPROP_SETTING_FIELD_TITLE') . '</td>
+                   <td>' . Loc::getMessage('IEX_CPROP_SETTING_FIELD_SORT') . '</td>
+                   <td>' . Loc::getMessage('IEX_CPROP_SETTING_FIELD_TYPE') . '</td>
                 </tr>';
 
 
         $arSetting = self::prepareSetting($arProperty['USER_TYPE_SETTINGS']);
 
-        if(!empty($arSetting)){
+        if (!empty($arSetting)) {
             foreach ($arSetting as $code => $arItem) {
                 $result .= '
                        <tr valign="top">
-                           <td><input type="text" class="inp-code" size="20" value="'.$code.'"></td>
-                           <td><input type="text" class="inp-title" size="35" name="'.$strHTMLControlName["NAME"].'['.$code.'_TITLE]" value="'.$arItem['TITLE'].'"></td>
-                           <td><input type="text" class="inp-sort" size="5" name="'.$strHTMLControlName["NAME"].'['.$code.'_SORT]" value="'.$arItem['SORT'].'"></td>
+                           <td><input type="text" class="inp-code" size="20" value="' . $code . '"></td>
+                           <td><input type="text" class="inp-title" size="35" name="' . $strHTMLControlName["NAME"] . '[' . $code . '_TITLE]" value="' . $arItem['TITLE'] . '"></td>
+                           <td><input type="text" class="inp-sort" size="5" name="' . $strHTMLControlName["NAME"] . '[' . $code . '_SORT]" value="' . $arItem['SORT'] . '"></td>
                            <td>
-                                <select class="inp-type" name="'.$strHTMLControlName["NAME"].'['.$code.'_TYPE]">
-                                    '.self::getOptionList($arItem['TYPE']).'
+                                <select class="inp-type" name="' . $strHTMLControlName["NAME"] . '[' . $code . '_TYPE]">
+                                    ' . self::getOptionList($arItem['TYPE']) . '
                                 </select>                        
                            </td>
                        </tr>';
@@ -126,14 +121,14 @@ class CIBlockPropertyCProp
                     <td><input type="text" class="inp-title" size="35"></td>
                     <td><input type="text" class="inp-sort" size="5" value="500"></td>
                     <td>
-                        <select class="inp-type"> '.self::getOptionList().'</select>                        
+                        <select class="inp-type"> ' . self::getOptionList() . '</select>                        
                     </td>
                </tr>
              </table>   
                 
                 <tr>
                     <td colspan="2" style="text-align: center;">
-                        <input type="button" value="'.$btnAdd.'" onclick="addNewRows()">
+                        <input type="button" value="' . $btnAdd . '" onclick="addNewRows()">
                     </td>
                 </tr>
                 </td></tr>';
@@ -144,7 +139,7 @@ class CIBlockPropertyCProp
     public static function PrepareUserSettings($arProperty)
     {
         $result = [];
-        if(!empty($arProperty['USER_TYPE_SETTINGS'])){
+        if (!empty($arProperty['USER_TYPE_SETTINGS'])) {
             foreach ($arProperty['USER_TYPE_SETTINGS'] as $code => $value) {
                 $result[$code] = $value;
             }
@@ -157,15 +152,14 @@ class CIBlockPropertyCProp
         $arFields = self::prepareSetting(unserialize($arProperty['USER_TYPE_SETTINGS']));
 
         $result = false;
-        foreach($arValue['VALUE'] as $code => $value){
-            if($arFields[$code]['TYPE'] === 'file'){
-                if(!empty($value['name']) || (!empty($value['OLD']) && empty($value['DEL']))){
+        foreach ($arValue['VALUE'] as $code => $value) {
+            if ($arFields[$code]['TYPE'] === 'file') {
+                if (!empty($value['name']) || (!empty($value['OLD']) && empty($value['DEL']))) {
                     $result = true;
                     break;
                 }
-            }
-            else{
-                if(!empty($value)){
+            } else {
+                if (!empty($value)) {
                     $result = true;
                     break;
                 }
@@ -174,42 +168,41 @@ class CIBlockPropertyCProp
         return $result;
     }
 
-    public function ConvertToDB($arProperty, $arValue)
+    public static function ConvertToDB($arProperty, $arValue)
     {
         $arFields = self::prepareSetting($arProperty['USER_TYPE_SETTINGS']);
 
-        foreach($arValue['VALUE'] as $code => $value){
-            if($arFields[$code]['TYPE'] === 'file'){
+        foreach ($arValue['VALUE'] as $code => $value) {
+            if ($arFields[$code]['TYPE'] === 'file') {
                 $arValue['VALUE'][$code] = self::prepareFileToDB($value);
             }
         }
 
         $isEmpty = true;
-        foreach ($arValue['VALUE'] as $v){
-            if(!empty($v)){
+        foreach ($arValue['VALUE'] as $v) {
+            if (!empty($v)) {
                 $isEmpty = false;
                 break;
             }
         }
 
-        if($isEmpty === false){
+        if ($isEmpty === false) {
             $arResult['VALUE'] = json_encode($arValue['VALUE']);
-        }
-        else{
+        } else {
             $arResult = ['VALUE' => '', 'DESCRIPTION' => ''];
         }
 
         return $arResult;
     }
 
-    public function ConvertFromDB($arProperty, $arValue)
+    public static function ConvertFromDB($arProperty, $arValue)
     {
         $return = array();
 
-        if(!empty($arValue['VALUE'])){
+        if (!empty($arValue['VALUE'])) {
             $arData = json_decode($arValue['VALUE'], true);
 
-            foreach ($arData as $code => $value){
+            foreach ($arData as $code => $value) {
                 $return['VALUE'][$code] = $value;
             }
 
@@ -225,8 +218,8 @@ class CIBlockPropertyCProp
 
         $v = !empty($arValue['VALUE'][$code]) ? $arValue['VALUE'][$code] : '';
         $result .= '<tr>
-                    <td align="right">'.$title.': </td>
-                    <td><input type="text" value="'.$v.'" name="'.$strHTMLControlName['VALUE'].'['.$code.']"/></td>
+                    <td align="right">' . $title . ': </td>
+                    <td><input type="text" value="' . $v . '" name="' . $strHTMLControlName['VALUE'] . '[' . $code . ']"/></td>
                 </tr>';
 
         return $result;
@@ -236,41 +229,36 @@ class CIBlockPropertyCProp
     {
         $result = '';
 
-        if(!empty($arValue['VALUE'][$code]) && !is_array($arValue['VALUE'][$code])){
+        if (!empty($arValue['VALUE'][$code]) && !is_array($arValue['VALUE'][$code])) {
             $fileId = $arValue['VALUE'][$code];
-        }
-        else if(!empty($arValue['VALUE'][$code]['OLD'])){
+        } else if (!empty($arValue['VALUE'][$code]['OLD'])) {
             $fileId = $arValue['VALUE'][$code]['OLD'];
-        }
-        else{
+        } else {
             $fileId = '';
         }
 
-        if(!empty($fileId))
-        {
+        if (!empty($fileId)) {
             $arPicture = CFile::GetByID($fileId)->Fetch();
-            if($arPicture)
-            {
+            if ($arPicture) {
                 $strImageStorePath = COption::GetOptionString('main', 'upload_dir', 'upload');
-                $sImagePath = '/'.$strImageStorePath.'/'.$arPicture['SUBDIR'].'/'.$arPicture['FILE_NAME'];
+                $sImagePath = '/' . $strImageStorePath . '/' . $arPicture['SUBDIR'] . '/' . $arPicture['FILE_NAME'];
                 $fileType = self::getExtension($sImagePath);
 
-                if(in_array($fileType, ['png', 'jpg', 'jpeg', 'gif'])){
-                    $content = '<img src="'.$sImagePath.'">';
-                }
-                else{
-                    $content = '<div class="mf-file-name">'.$arPicture['FILE_NAME'].'</div>';
+                if (in_array($fileType, ['png', 'jpg', 'jpeg', 'gif'])) {
+                    $content = '<img src="' . $sImagePath . '">';
+                } else {
+                    $content = '<div class="mf-file-name">' . $arPicture['FILE_NAME'] . '</div>';
                 }
 
                 $result = '<tr>
-                        <td align="right" valign="top">'.$title.': </td>
+                        <td align="right" valign="top">' . $title . ': </td>
                         <td>
                             <table class="mf-img-table">
                                 <tr>
-                                    <td>'.$content.'<br>
+                                    <td>' . $content . '<br>
                                         <div>
-                                            <label><input name="'.$strHTMLControlName['VALUE'].'['.$code.'][DEL]" value="Y" type="checkbox"> '. Loc::getMessage("IEX_CPROP_FILE_DELETE") . '</label>
-                                            <input name="'.$strHTMLControlName['VALUE'].'['.$code.'][OLD]" value="'.$fileId.'" type="hidden">
+                                            <label><input name="' . $strHTMLControlName['VALUE'] . '[' . $code . '][DEL]" value="Y" type="checkbox"> ' . Loc::getMessage("IEX_CPROP_FILE_DELETE") . '</label>
+                                            <input name="' . $strHTMLControlName['VALUE'] . '[' . $code . '][OLD]" value="' . $fileId . '" type="hidden">
                                         </div>
                                     </td>
                                 </tr>
@@ -278,11 +266,10 @@ class CIBlockPropertyCProp
                         </td>
                     </tr>';
             }
-        }
-        else{
+        } else {
             $result .= '<tr>
-                    <td align="right">'.$title.': </td>
-                    <td><input type="file" value="" name="'.$strHTMLControlName['VALUE'].'['.$code.']"/></td>
+                    <td align="right">' . $title . ': </td>
+                    <td><input type="file" value="" name="' . $strHTMLControlName['VALUE'] . '[' . $code . ']"/></td>
                 </tr>';
         }
 
@@ -295,8 +282,8 @@ class CIBlockPropertyCProp
 
         $v = !empty($arValue['VALUE'][$code]) ? $arValue['VALUE'][$code] : '';
         $result .= '<tr>
-                    <td align="right" valign="top">'.$title.': </td>
-                    <td><textarea rows="8" name="'.$strHTMLControlName['VALUE'].'['.$code.']">'.$v.'</textarea></td>
+                    <td align="right" valign="top">' . $title . ': </td>
+                    <td><textarea rows="8" name="' . $strHTMLControlName['VALUE'] . '[' . $code . ']">' . $v . '</textarea></td>
                 </tr>';
 
         return $result;
@@ -308,15 +295,15 @@ class CIBlockPropertyCProp
 
         $v = !empty($arValue['VALUE'][$code]) ? $arValue['VALUE'][$code] : '';
         $result .= '<tr>
-                        <td align="right" valign="top">'.$title.': </td>
+                        <td align="right" valign="top">' . $title . ': </td>
                         <td>
                             <table>
                                 <tr>
                                     <td style="padding: 0;">
                                         <div class="adm-input-wrap adm-input-wrap-calendar">
-                                            <input class="adm-input adm-input-calendar" type="text" name="'.$strHTMLControlName['VALUE'].'['.$code.']" size="23" value="'.$v.'">
+                                            <input class="adm-input adm-input-calendar" type="text" name="' . $strHTMLControlName['VALUE'] . '[' . $code . ']" size="23" value="' . $v . '">
                                             <span class="adm-calendar-icon"
-                                                  onclick="BX.calendar({node: this, field:\''.$strHTMLControlName['VALUE'].'['.$code.']\', form: \'\', bTime: true, bHideTime: false});"></span>
+                                                  onclick="BX.calendar({node: this, field:\'' . $strHTMLControlName['VALUE'] . '[' . $code . ']\', form: \'\', bTime: true, bHideTime: false});"></span>
                                         </div>
                                     </td>
                                 </tr>
@@ -334,19 +321,19 @@ class CIBlockPropertyCProp
         $v = !empty($arValue['VALUE'][$code]) ? $arValue['VALUE'][$code] : '';
 
         $elUrl = '';
-        if(!empty($v)){
-            $arElem = \CIBlockElement::GetList([], ['ID' => $v],false, ['nPageSize' => 1], ['ID', 'IBLOCK_ID', 'IBLOCK_TYPE_ID', 'NAME'])->Fetch();
-            if(!empty($arElem)){
-                $elUrl .= '<a target="_blank" href="/bitrix/admin/iblock_element_edit.php?IBLOCK_ID='.$arElem['IBLOCK_ID'].'&ID='.$arElem['ID'].'&type='.$arElem['IBLOCK_TYPE_ID'].'">'.$arElem['NAME'].'</a>';
+        if (!empty($v)) {
+            $arElem = \CIBlockElement::GetList([], ['ID' => $v], false, ['nPageSize' => 1], ['ID', 'IBLOCK_ID', 'IBLOCK_TYPE_ID', 'NAME'])->Fetch();
+            if (!empty($arElem)) {
+                $elUrl .= '<a target="_blank" href="/bitrix/admin/iblock_element_edit.php?IBLOCK_ID=' . $arElem['IBLOCK_ID'] . '&ID=' . $arElem['ID'] . '&type=' . $arElem['IBLOCK_TYPE_ID'] . '">' . $arElem['NAME'] . '</a>';
             }
         }
 
         $result .= '<tr>
-                    <td align="right">'.$title.': </td>
+                    <td align="right">' . $title . ': </td>
                     <td>
-                        <input name="'.$strHTMLControlName['VALUE'].'['.$code.']" id="'.$strHTMLControlName['VALUE'].'['.$code.']" value="'.$v.'" size="8" type="text" class="mf-inp-bind-elem">
-                        <input type="button" value="..." onClick="jsUtils.OpenWindow(\'/bitrix/admin/iblock_element_search.php?lang=ru&IBLOCK_ID=0&n='.$strHTMLControlName['VALUE'].'&k='.$code.'\', 900, 700);">&nbsp;
-                        <span>'.$elUrl.'</span>
+                        <input name="' . $strHTMLControlName['VALUE'] . '[' . $code . ']" id="' . $strHTMLControlName['VALUE'] . '[' . $code . ']" value="' . $v . '" size="8" type="text" class="mf-inp-bind-elem">
+                        <input type="button" value="..." onClick="jsUtils.OpenWindow(\'/bitrix/admin/iblock_element_search.php?lang=ru&IBLOCK_ID=0&n=' . $strHTMLControlName['VALUE'] . '&k=' . $code . '\', 900, 700);">&nbsp;
+                        <span>' . $elUrl . '</span>
                     </td>
                 </tr>';
 
@@ -355,24 +342,77 @@ class CIBlockPropertyCProp
 
     private static function showCss()
     {
-        if(!self::$showedCss) {
+        if (!self::$showedCss) {
             self::$showedCss = true;
             ?>
             <style>
-                .cl {cursor: pointer;}
-                .mf-gray {color: #797777;}
-                .mf-fields-list {display: none; padding-top: 10px; margin-bottom: 10px!important; margin-left: -300px!important; border-bottom: 1px #e0e8ea solid!important;}
-                .mf-fields-list.active {display: block;}
-                .mf-fields-list td {padding-bottom: 5px;}
-                .mf-fields-list td:first-child {width: 300px; color: #616060;}
-                .mf-fields-list td:last-child {padding-left: 5px;}
-                .mf-fields-list input[type="text"] {width: 350px!important;}
-                .mf-fields-list textarea {min-width: 350px; max-width: 650px; color: #000;}
-                .mf-fields-list img {max-height: 150px; margin: 5px 0;}
-                .mf-img-table {background-color: #e0e8e9; color: #616060; width: 100%;}
-                .mf-fields-list input[type="text"].adm-input-calendar {width: 170px!important;}
-                .mf-file-name {word-break: break-word; padding: 5px 5px 0 0; color: #101010;}
-                .mf-fields-list input[type="text"].mf-inp-bind-elem {width: unset!important;}
+                .cl {
+                    cursor: pointer;
+                }
+
+                .mf-gray {
+                    color: #797777;
+                }
+
+                .mf-fields-list {
+                    display: none;
+                    padding-top: 10px;
+                    margin-bottom: 10px !important;
+                    margin-left: -300px !important;
+                    border-bottom: 1px #e0e8ea solid !important;
+                }
+
+                .mf-fields-list.active {
+                    display: block;
+                }
+
+                .mf-fields-list td {
+                    padding-bottom: 5px;
+                }
+
+                .mf-fields-list td:first-child {
+                    width: 300px;
+                    color: #616060;
+                }
+
+                .mf-fields-list td:last-child {
+                    padding-left: 5px;
+                }
+
+                .mf-fields-list input[type="text"] {
+                    width: 350px !important;
+                }
+
+                .mf-fields-list textarea {
+                    min-width: 350px;
+                    max-width: 650px;
+                    color: #000;
+                }
+
+                .mf-fields-list img {
+                    max-height: 150px;
+                    margin: 5px 0;
+                }
+
+                .mf-img-table {
+                    background-color: #e0e8e9;
+                    color: #616060;
+                    width: 100%;
+                }
+
+                .mf-fields-list input[type="text"].adm-input-calendar {
+                    width: 170px !important;
+                }
+
+                .mf-file-name {
+                    word-break: break-word;
+                    padding: 5px 5px 0 0;
+                    color: #101010;
+                }
+
+                .mf-fields-list input[type="text"].mf-inp-bind-elem {
+                    width: unset !important;
+                }
             </style>
             <?
         }
@@ -383,8 +423,8 @@ class CIBlockPropertyCProp
         $showText = Loc::getMessage('IEX_CPROP_SHOW_TEXT');
         $hideText = Loc::getMessage('IEX_CPROP_HIDE_TEXT');
 
-        CJSCore::Init(array("jquery"));
-        if(!self::$showedJs) {
+        CJSCore::Init(array("jquery3"));
+        if (!self::$showedJs) {
             self::$showedJs = true;
             ?>
             <script>
@@ -393,10 +433,9 @@ class CIBlockPropertyCProp
 
                     var table = $(this).closest('tr').find('table.mf-fields-list');
                     $(table).toggleClass('active');
-                    if($(table).hasClass('active')){
+                    if ($(table).hasClass('active')) {
                         $(this).text('<?=$hideText?>');
-                    }
-                    else{
+                    } else {
                         $(this).text('<?=$showText?>');
                     }
                 });
@@ -428,8 +467,10 @@ class CIBlockPropertyCProp
 
     private static function showJsForSetting($inputName)
     {
-        CJSCore::Init(array("jquery"));
+        CJSCore::Init(array("jquery3"));
+
         ?>
+
         <script>
             function addNewRows() {
                 $("#many-fields-table").append('' +
@@ -442,24 +483,23 @@ class CIBlockPropertyCProp
             }
 
 
-            $(document).on('change', '.inp-code', function(){
+            $(document).on('change', '.inp-code', function () {
                 var code = $(this).val();
 
-                if(code.length <= 0){
+                if (code.length <= 0) {
                     $(this).closest('tr').find('input.inp-title').removeAttr('name');
                     $(this).closest('tr').find('input.inp-sort').removeAttr('name');
                     $(this).closest('tr').find('select.inp-type').removeAttr('name');
-                }
-                else{
+                } else {
                     $(this).closest('tr').find('input.inp-title').attr('name', '<?=$inputName?>[' + code + '_TITLE]');
                     $(this).closest('tr').find('input.inp-sort').attr('name', '<?=$inputName?>[' + code + '_SORT]');
                     $(this).closest('tr').find('select.inp-type').attr('name', '<?=$inputName?>[' + code + '_TYPE]');
                 }
             });
 
-            $(document).on('input', '.inp-sort', function(){
+            $(document).on('input', '.inp-sort', function () {
                 var num = $(this).val();
-                $(this).val(num.replace(/[^0-9]/gim,''));
+                $(this).val(num.replace(/[^0-9]/gim, ''));
             });
         </script>
         <?
@@ -467,16 +507,34 @@ class CIBlockPropertyCProp
 
     private static function showCssForSetting()
     {
-        if(!self::$showedCss) {
+        if (!self::$showedCss) {
             self::$showedCss = true;
             ?>
             <style>
-                .many-fields-table {margin: 0 auto; /*display: inline;*/}
-                .mf-setting-title td {text-align: center!important; border-bottom: unset!important;}
-                .many-fields-table td {text-align: center;}
-                .many-fields-table > input, .many-fields-table > select{width: 90%!important;}
-                .inp-sort{text-align: center;}
-                .inp-type{min-width: 125px;}
+                .many-fields-table {
+                    margin: 0 auto; /*display: inline;*/
+                }
+
+                .mf-setting-title td {
+                    text-align: center !important;
+                    border-bottom: unset !important;
+                }
+
+                .many-fields-table td {
+                    text-align: center;
+                }
+
+                .many-fields-table > input, .many-fields-table > select {
+                    width: 90% !important;
+                }
+
+                .inp-sort {
+                    text-align: center;
+                }
+
+                .inp-type {
+                    min-width: 125px;
+                }
             </style>
             <?
         }
@@ -486,22 +544,20 @@ class CIBlockPropertyCProp
     {
         $arResult = [];
 
-        foreach ($arSetting as $key => $value){
-            if(strstr($key, '_TITLE') !== false) {
+        foreach ($arSetting as $key => $value) {
+            if (strstr($key, '_TITLE') !== false) {
                 $code = str_replace('_TITLE', '', $key);
                 $arResult[$code]['TITLE'] = $value;
-            }
-            else if(strstr($key, '_SORT') !== false) {
+            } else if (strstr($key, '_SORT') !== false) {
                 $code = str_replace('_SORT', '', $key);
                 $arResult[$code]['SORT'] = $value;
-            }
-            else if(strstr($key, '_TYPE') !== false) {
+            } else if (strstr($key, '_TYPE') !== false) {
                 $code = str_replace('_TYPE', '', $key);
                 $arResult[$code]['TYPE'] = $value;
             }
         }
 
-        if(!function_exists('cmp')){
+        if (!function_exists('cmp')) {
             function cmp($a, $b)
             {
                 if ($a['SORT'] == $b['SORT']) {
@@ -520,20 +576,20 @@ class CIBlockPropertyCProp
     {
         $result = '';
         $arOption = [
-            'string' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_STRING'),
-            'file' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_FILE'),
-            'text' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_TEXT'),
-            'date' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_DATE'),
-            'element' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_ELEMENT')
+                'string' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_STRING'),
+                'file' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_FILE'),
+                'text' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_TEXT'),
+                'date' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_DATE'),
+                'element' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_ELEMENT')
         ];
 
-        foreach ($arOption as $code => $name){
+        foreach ($arOption as $code => $name) {
             $s = '';
-            if($code === $selected){
+            if ($code === $selected) {
                 $s = 'selected';
             }
 
-            $result .= '<option value="'.$code.'" '.$s.'>'.$name.'</option>';
+            $result .= '<option value="' . $code . '" ' . $s . '>' . $name . '</option>';
         }
 
         return $result;
@@ -543,13 +599,11 @@ class CIBlockPropertyCProp
     {
         $result = false;
 
-        if(!empty($arValue['DEL']) && $arValue['DEL'] === 'Y' && !empty($arValue['OLD'])){
+        if (!empty($arValue['DEL']) && $arValue['DEL'] === 'Y' && !empty($arValue['OLD'])) {
             CFile::Delete($arValue['OLD']);
-        }
-        else if(!empty($arValue['OLD'])){
+        } else if (!empty($arValue['OLD'])) {
             $result = $arValue['OLD'];
-        }
-        else if(!empty($arValue['name'])){
+        } else if (!empty($arValue['name'])) {
             $result = CFile::SaveFile($arValue, 'vote');
         }
 
