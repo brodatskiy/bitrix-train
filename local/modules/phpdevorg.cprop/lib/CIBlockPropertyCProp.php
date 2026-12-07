@@ -30,7 +30,6 @@ class CIBlockPropertyCProp
 
         self::showCss();
         self::showJs();
-
         if (!empty($arProperty['USER_TYPE_SETTINGS'])) {
             $arFields = self::prepareSetting($arProperty['USER_TYPE_SETTINGS']);
         } else {
@@ -44,7 +43,6 @@ class CIBlockPropertyCProp
         }
         $result .= '<table class="mf-fields-list active">';
 
-
         foreach ($arFields as $code => $arItem) {
             if ($arItem['TYPE'] === 'string') {
                 $result .= self::showString($code, $arItem['TITLE'], $value, $strHTMLControlName);
@@ -56,6 +54,8 @@ class CIBlockPropertyCProp
                 $result .= self::showDate($code, $arItem['TITLE'], $value, $strHTMLControlName);
             } else if ($arItem['TYPE'] === 'element') {
                 $result .= self::showBindElement($code, $arItem['TITLE'], $value, $strHTMLControlName);
+            } else if ($arItem['TYPE'] === 'html') {
+                $result .= self::showHtml($code, $arItem['TITLE'], $value, $strHTMLControlName);
             }
         }
 
@@ -170,6 +170,9 @@ class CIBlockPropertyCProp
 
     public static function ConvertToDB($arProperty, $arValue)
     {
+//        ddebug($_POST);
+//        ddebug($arValue);
+
         $arFields = self::prepareSetting($arProperty['USER_TYPE_SETTINGS']);
 
         foreach ($arValue['VALUE'] as $code => $value) {
@@ -215,7 +218,6 @@ class CIBlockPropertyCProp
     private static function showString($code, $title, $arValue, $strHTMLControlName)
     {
         $result = '';
-
         $v = !empty($arValue['VALUE'][$code]) ? $arValue['VALUE'][$code] : '';
         $result .= '<tr>
                     <td align="right">' . $title . ': </td>
@@ -336,6 +338,69 @@ class CIBlockPropertyCProp
                         <span>' . $elUrl . '</span>
                     </td>
                 </tr>';
+
+        return $result;
+    }
+
+    public static function showHtml($code, $title, $arValue, $strHTMLControlName)
+    {
+        $result = '';
+
+        $v = !empty($arValue['VALUE'][$code]) ? $arValue['VALUE'][$code] : '';
+
+//        if ($arUserField["ENTITY_VALUE_ID"] < 1 && strlen($arUserField["SETTINGS"]["DEFAULT_VALUE"]) > 0)
+//            $arHtmlControl["VALUE"] = htmlspecialcharsbx($arUserField["SETTINGS"]["DEFAULT_VALUE"]);
+//        if ($arUserField["SETTINGS"]["ROWS"] < 8)
+        $arUserField["SETTINGS"]["ROWS"] = 8;
+
+        if ($arUserField['MULTIPLE'] == 'Y')
+            $name = preg_replace("/[\[\]]/i", "_", $code);
+        else
+            $name = $code;
+
+        ob_start();
+
+        $editorName = $strHTMLControlName['VALUE'] . '[' . $code . ']';
+        $textName = preg_replace('/[^a-zA-Z0-9_:.]/', '', $editorName);
+
+        echo '<input type="hidden" name="' . htmlspecialcharsbx($editorName) . '" id="' . htmlspecialcharsbx($textName) . '_hidden">';
+
+        CFileMan::AddHTMLEditorFrame(
+                $textName,
+                $v,
+                $textName . '_TYPE',
+                strlen($v) ? 'html' : 'text',
+                80,
+                'N',
+                0,
+                '',
+                ''
+        );
+
+        ?>
+        <script>
+            document.addEventListener('submit', function () {
+                const textarea = document.getElementById('bxed_<?= CUtil::JSEscape($textName) ?>');
+                const hidden = document.getElementById('<?= CUtil::JSEscape($textName) ?>_hidden');
+
+                if (textarea && hidden) {
+                    hidden.value = textarea.value;
+                }
+            }, true);
+        </script>
+        <?php
+
+//        if ($arUserField['MULTIPLE'] == 'Y')
+//            echo '<input type="hidden" name="' . $name . '" >';
+
+        $htmlEditor = ob_get_contents();
+        ob_end_clean();
+
+
+        $result .= '<tr>
+                    <td align="right">' . $title . ': </td>
+                    <td>' . $htmlEditor . '</td>
+                    </tr>';
 
         return $result;
     }
@@ -580,7 +645,8 @@ class CIBlockPropertyCProp
                 'file' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_FILE'),
                 'text' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_TEXT'),
                 'date' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_DATE'),
-                'element' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_ELEMENT')
+                'element' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_ELEMENT'),
+                'html' => Loc::getMessage('IEX_CPROP_FIELD_TYPE_HTML')
         ];
 
         foreach ($arOption as $code => $name) {
