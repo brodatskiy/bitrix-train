@@ -5,16 +5,16 @@ use \Bitrix\Main\Localization\Loc,
 
 Loc::loadMessages(__FILE__);
 
-class phpdevorg_cprop extends CModule
+class mycustom_cprop extends CModule
 {
-    var $MODULE_ID  = 'phpdevorg.cprop';
+    var $MODULE_ID  = 'mycustom.cprop';
 
     function __construct()
     {
         $arModuleVersion = array();
         include __DIR__ . '/version.php';
 
-        $this->MODULE_ID = 'phpdevorg.cprop';
+        $this->MODULE_ID = 'mycustom.cprop';
         $this->MODULE_VERSION = $arModuleVersion['VERSION'];
         $this->MODULE_VERSION_DATE = $arModuleVersion['VERSION_DATE'];
         $this->MODULE_NAME = Loc::getMessage('IEX_CPROP_MODULE_NAME');

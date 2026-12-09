@@ -170,9 +170,6 @@ class CIBlockPropertyCProp
 
     public static function ConvertToDB($arProperty, $arValue)
     {
-//        ddebug($_POST);
-//        ddebug($arValue);
-
         $arFields = self::prepareSetting($arProperty['USER_TYPE_SETTINGS']);
 
         foreach ($arValue['VALUE'] as $code => $value) {
@@ -348,50 +345,32 @@ class CIBlockPropertyCProp
 
         $v = !empty($arValue['VALUE'][$code]) ? $arValue['VALUE'][$code] : '';
 
-//        if ($arUserField["ENTITY_VALUE_ID"] < 1 && strlen($arUserField["SETTINGS"]["DEFAULT_VALUE"]) > 0)
-//            $arHtmlControl["VALUE"] = htmlspecialcharsbx($arUserField["SETTINGS"]["DEFAULT_VALUE"]);
-//        if ($arUserField["SETTINGS"]["ROWS"] < 8)
-        $arUserField["SETTINGS"]["ROWS"] = 8;
-
-        if ($arUserField['MULTIPLE'] == 'Y')
-            $name = preg_replace("/[\[\]]/i", "_", $code);
-        else
-            $name = $code;
-
         ob_start();
 
-        $editorName = $strHTMLControlName['VALUE'] . '[' . $code . ']';
-        $textName = preg_replace('/[^a-zA-Z0-9_:.]/', '', $editorName);
+        $editorCodeName = $strHTMLControlName['VALUE'] . '[' . $code . ']';
+        $strTextFieldName = preg_replace("/[^a-zA-Z0-9_:\.]/is", "", $editorCodeName);
 
-        echo '<input type="hidden" name="' . htmlspecialcharsbx($editorName) . '" id="' . htmlspecialcharsbx($textName) . '_hidden">';
+        echo '<input type="hidden" name="' . $editorCodeName . '" id="' . $strTextFieldName . '_hidden">';
 
         CFileMan::AddHTMLEditorFrame(
-                $textName,
+                $strTextFieldName,
                 $v,
-                $textName . '_TYPE',
+                $strTextFieldName . '_TYPE',
                 strlen($v) ? 'html' : 'text',
-                80,
-                'N',
-                0,
-                '',
-                ''
         );
 
         ?>
         <script>
             document.addEventListener('submit', function () {
-                const textarea = document.getElementById('bxed_<?= CUtil::JSEscape($textName) ?>');
-                const hidden = document.getElementById('<?= CUtil::JSEscape($textName) ?>_hidden');
+                const editor = document.getElementById('bxed_<?= CUtil::JSEscape($strTextFieldName) ?>');
+                const hiddenInput = document.getElementById('<?= CUtil::JSEscape($strTextFieldName) ?>_hidden');
 
-                if (textarea && hidden) {
-                    hidden.value = textarea.value;
+                if (editor && hiddenInput) {
+                    hiddenInput.value = editor.value;
                 }
             }, true);
         </script>
         <?php
-
-//        if ($arUserField['MULTIPLE'] == 'Y')
-//            echo '<input type="hidden" name="' . $name . '" >';
 
         $htmlEditor = ob_get_contents();
         ob_end_clean();
@@ -678,6 +657,7 @@ class CIBlockPropertyCProp
 
     private static function getExtension($filePath)
     {
-        return array_pop(explode('.', $filePath));
+        $arr = explode('.', $filePath);
+        return array_pop($arr);
     }
 }
