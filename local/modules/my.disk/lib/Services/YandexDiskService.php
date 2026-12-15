@@ -3,6 +3,7 @@
 namespace My\Disk\Services;
 
 use Arhitector\Yandex\Disk;
+use Bitrix\Main\Config\Configuration;
 
 class YandexDiskService
 {
@@ -11,24 +12,38 @@ class YandexDiskService
     public function __construct()
     {
         $apiToken = Configuration::getValue('yandex_disk')['access_token'];
-        ddebug($apiToken);
         $this->disk = new Disk($apiToken);
     }
 
-    public function getFiles(string $path = '/'): array
-    {
-        // Получение файлов и папок
-    }
 
-    public function uploadFile(
-        string $localPath,
-        string $diskPath
-    ): bool {
-        // Загрузка файла
+    public function getFiles(string $path = 'app:/'): array
+    {
+        $files = [];
+        $limit = 100;
+        $offset = 0;
+
+        do {
+            $resource = $this->disk->getResource($path, $limit, $offset);
+            $items = $resource->items->toArray();
+            $files = array_merge($files, $items);
+            $offset += count($items);
+        } while (count($items) === $limit);
+
+        return $files;
     }
 
     public function deleteFile(string $path): bool
     {
-        // Удаление файла
+        $resource = $this->disk->getResource($path);
+
+        return (bool)$resource->delete();
     }
+
+    public function uploadFile(string $localPath, string $remotePath): bool
+    {
+        $resource = $this->disk->getResource($remotePath);
+
+        return (bool)$resource->upload($localPath, true);
+    }
+
 }

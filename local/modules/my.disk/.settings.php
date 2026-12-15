@@ -3,7 +3,7 @@
 return [
     'controllers' => [
         'value' => [
-            'defaultNamespace' => '\\My\\Disk\\Infrastructure\\Controller\\Ajax',
+            'defaultNamespace' => '\\My\\Disk\\Controller\\Ajax',
         ],
         'readonly' => true,
     ],
