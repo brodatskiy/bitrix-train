@@ -53,12 +53,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <?php foreach ($arResult['FILES'] as $file): ?>
             <li>
                 <?php if ($file['type'] === 'dir'): ?>
-
-                    📁
-                    <a href="?<?= http_build_query([
-                            'path' => MyDiskComponent::normalizePath($file['path'])
-                    ]) ?>">
-                        <?= htmlspecialcharsbx($file['name']) ?>
+                    <a href="?<?= http_build_query(['path' => MyDiskComponent::normalizePath($file['path'])]) ?>">
+                        📁<?= htmlspecialcharsbx($file['name']) ?>
                     </a>
 
                     <form method="post" style="display:inline">
@@ -77,8 +73,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
                 <?php else: ?>
 
-                    📄
-                    <?= htmlspecialcharsbx($file['name']) ?>
+                    📄<?= htmlspecialcharsbx($file['name']) ?>
 
                     <form method="post" style="display:inline">
                         <?= bitrix_sessid_post() ?>
