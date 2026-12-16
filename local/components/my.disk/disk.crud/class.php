@@ -29,7 +29,8 @@ final class MyDiskComponent extends CBitrixComponent
         $request = Context::getCurrent()->getRequest();
 
         $path = $request->getQuery('path');
-        $this->diskPath = 'app:/' . $path;
+
+        $this->diskPath = YandexDiskService::getDiskPath($path);
 
         if ($request->isPost()) {
             if (!check_bitrix_sessid()) {
@@ -52,6 +53,8 @@ final class MyDiskComponent extends CBitrixComponent
         }
 
         $this->arResult['FILES'] = $this->service->getFiles($this->diskPath);
+        $this->arResult['CURRENT_PATH'] = $this->diskPath;
+        $this->arResult['PARENT_PATH'] = YandexDiskService::getParentPath($this->diskPath);
 
         $this->includeComponentTemplate();
     }
@@ -59,39 +62,40 @@ final class MyDiskComponent extends CBitrixComponent
     private function uploadFile($request): void
     {
         $file = $request->getFile('file');
-//        dd($file);
-//        if (
-//            !$file ||
-//            $file['error'] !== UPLOAD_ERR_OK ||
-//            !is_uploaded_file($file['tmp_name'])
-//        ) {
-//            throw new \RuntimeException('Ошибка загрузки файла');
-//        }
 
-//        $fileName = basename(str_replace('\\', '/', $file['name']));
+        if (
+            !$file ||
+            $file['error'] !== UPLOAD_ERR_OK ||
+            !is_uploaded_file($file['tmp_name'])
+        ) {
+            throw new \RuntimeException('Ошибка загрузки файла');
+        }
 
-//        if ($fileName === '' || $fileName === '.' || $fileName === '..') {
-//            throw new \InvalidArgumentException('Некорректное имя файла');
-//        }
+        $fileName = basename(str_replace('\\', '/', $file['name']));
+
+        if ($fileName === '' || $fileName === '.' || $fileName === '..') {
+            throw new \InvalidArgumentException('Некорректное имя файла');
+        }
+
+        $remotePath = rtrim($this->diskPath, '/') . '/' . $fileName;
 
         $this->service->uploadFile(
             $file['tmp_name'],
-            $this->diskPath . $file['name'],
+            $remotePath
         );
     }
-
     private function deleteFile($request): void
     {
         $path = $request->getPost('path');
 
-//        if (
-//            !is_string($path) ||
-//            !str_starts_with($path, 'app:/') ||
-//            in_array('..', explode('/', substr($path, 5)), true)
-//        ) {
-//            throw new \InvalidArgumentException('Некорректный путь');
-//        }
+        if (!is_string($path)) {
+            throw new \InvalidArgumentException('Некорректный путь');
+        }
+
+        $path = $this->getDiskPath($path);
 
         $this->service->deleteFile($path);
     }
+
+
 }

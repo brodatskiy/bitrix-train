@@ -1,52 +1,73 @@
 <?php
 
+use My\Disk\Services\YandexDiskService;
+
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 ?>
 
-    <h2>Файлы Яндекс.Диска</h2>
+<h2>Файлы Яндекс.Диска</h2>
+
+<p>
+    Текущая директория:
+    <?= htmlspecialcharsbx($arResult['CURRENT_PATH']) ?>
+</p>
+
+<!--Кнопка вернуться на директорию выше-->
+<?php if ($arResult['PARENT_PATH'] !== null): ?>
+    <a href="?<?= http_build_query(['path' => $arResult['PARENT_PATH']]) ?>">Назад</a>
+<?php endif; ?>
+
+<!--Загрузка файла-->
+<form method="post" enctype="multipart/form-data">
+    <?= bitrix_sessid_post() ?>
+
+    <input type="hidden" name="action" value="upload">
+    <input type="file" name="file" required>
+
+    <button type="submit">Загрузить файл</button>
+</form>
+
 
 <?php if (empty($arResult['FILES'])): ?>
 
-    <p>Файлов пока нет.</p>
+    <p>Директория пуста.</p>
 
 <?php else: ?>
-
-    <form method="post" enctype="multipart/form-data">
-        <?= bitrix_sessid_post() ?>
-
-        <input type="hidden" name="action" value="upload">
-
-        <input type="file" name="file" required>
-
-        <button type="submit">Загрузить файл</button>
-    </form>
 
     <ul>
         <?php foreach ($arResult['FILES'] as $file): ?>
             <li>
-                <?= htmlspecialcharsbx($file['name']) ?>
+                <?php if ($file['type'] === 'dir'): ?>
 
-                <form method="post" style="display: inline;">
-                    <?= bitrix_sessid_post() ?>
+                    📁
+                    <a href="?<?= http_build_query([
+                            'path' => YandexDiskService::getDiskPath($file['path'])
+                    ]) ?>">
+                        <?= htmlspecialcharsbx($file['name']) ?>
+                    </a>
 
-                    <input
-                            type="hidden"
-                            name="action"
-                            value="delete"
-                    >
+                <?php else: ?>
 
-                    <input
-                            type="hidden"
-                            name="path"
-                            value="<?= htmlspecialcharsbx($file['path']) ?>"
-                    >
+                    📄
+                    <?= htmlspecialcharsbx($file['name']) ?>
 
-                    <button type="submit">
-                        Удалить
-                    </button>
-                </form>
+                    <form method="post" style="display:inline">
+                        <?= bitrix_sessid_post() ?>
+
+                        <input type="hidden" name="action" value="delete">
+
+                        <input
+                                type="hidden"
+                                name="path"
+                                value="<?= htmlspecialcharsbx($file['path']) ?>"
+                        >
+
+                        <button type="submit">Удалить</button>
+                    </form>
+
+                <?php endif; ?>
             </li>
         <?php endforeach; ?>
     </ul>
