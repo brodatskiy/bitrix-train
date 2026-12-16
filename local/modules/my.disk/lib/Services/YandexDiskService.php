@@ -9,7 +9,6 @@ use Bitrix\Main\Config\Configuration;
 class YandexDiskService
 {
     private Disk $disk;
-    private const string PATH_PREFIX = "disk:/Приложения/CRUD для я.диск/";
 
     public function __construct()
     {
@@ -53,27 +52,10 @@ class YandexDiskService
         return (bool)$resource->upload($localPath, true);
     }
 
-    public static function getDiskPath($path): string
+    public function createDirectory(string $path): bool
     {
-        if (str_starts_with($path, 'app:/')){
-            return $path;
-        }
+        $resource = $this->disk->getResource($path);
 
-        if (str_starts_with($path, self::PATH_PREFIX) ){
-            $path = substr($path, strlen(self::PATH_PREFIX));
-        }
-
-        return 'app:/' . $path;
-    }
-
-    public static function getParentPath($path): ?string
-    {
-        if ($path === 'app:/') {
-            return null;
-        }
-
-        $parent = dirname(substr($path, 5));
-
-        return $parent === '.' ? 'app:/' : 'app:/' . $parent;
+        return (bool)$resource->create();
     }
 }

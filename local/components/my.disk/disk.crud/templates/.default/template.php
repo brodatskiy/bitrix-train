@@ -1,7 +1,4 @@
 <?php
-
-use My\Disk\Services\YandexDiskService;
-
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
@@ -29,6 +26,22 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     <button type="submit">Загрузить файл</button>
 </form>
 
+<!-- Создание директории -->
+<form method="post">
+    <?= bitrix_sessid_post() ?>
+
+    <input type="hidden" name="action" value="create_dir">
+
+    <input
+            type="text"
+            name="directory_name"
+            placeholder="Название директории"
+            required
+    >
+
+    <button type="submit">Создать директорию</button>
+</form>
+
 
 <?php if (empty($arResult['FILES'])): ?>
 
@@ -43,10 +56,24 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
                     📁
                     <a href="?<?= http_build_query([
-                            'path' => YandexDiskService::getDiskPath($file['path'])
+                            'path' => MyDiskComponent::normalizePath($file['path'])
                     ]) ?>">
                         <?= htmlspecialcharsbx($file['name']) ?>
                     </a>
+
+                    <form method="post" style="display:inline">
+                        <?= bitrix_sessid_post() ?>
+
+                        <input type="hidden" name="action" value="delete">
+
+                        <input
+                                type="hidden"
+                                name="path"
+                                value="<?= MyDiskComponent::normalizePath($file['path']) ?>"
+                        >
+
+                        <button type="submit">Удалить</button>
+                    </form>
 
                 <?php else: ?>
 
@@ -61,7 +88,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <input
                                 type="hidden"
                                 name="path"
-                                value="<?= htmlspecialcharsbx($file['path']) ?>"
+                                value="<?= MyDiskComponent::normalizePath($file['path']) ?>"
                         >
 
                         <button type="submit">Удалить</button>
