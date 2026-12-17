@@ -1,4 +1,7 @@
 <?php
+
+use My\Disk\Helpers\PathHelper;
+
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
@@ -8,7 +11,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 <p>
     Текущая директория:
-    <?= htmlspecialcharsbx($arResult['CURRENT_PATH']) ?>
+    <?= $arResult['CURRENT_PATH'] ?>
 </p>
 
 <!--Кнопка вернуться на директорию выше-->
@@ -53,7 +56,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
         <?php foreach ($arResult['FILES'] as $file): ?>
             <li>
                 <?php if ($file['type'] === 'dir'): ?>
-                    <a href="?<?= http_build_query(['path' => MyDiskComponent::normalizePath($file['path'])]) ?>">
+                    <a href="?<?= http_build_query(['path' => PathHelper::normalizePath($file['path'])]) ?>">
                         📁<?= htmlspecialcharsbx($file['name']) ?>
                     </a>
 
@@ -65,15 +68,18 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <input
                                 type="hidden"
                                 name="path"
-                                value="<?= MyDiskComponent::normalizePath($file['path']) ?>"
+                                value="<?= PathHelper::normalizePath($file['path']) ?>"
                         >
 
                         <button type="submit">Удалить</button>
                     </form>
 
                 <?php else: ?>
-
-                    📄<?= htmlspecialcharsbx($file['name']) ?>
+                    <a href="/disk/edit/?path=<?= urlencode(
+                            PathHelper::normalizePath($file['path'])
+                    ) ?>">
+                        📄<?= htmlspecialcharsbx($file['name']) ?>
+                    </a>
 
                     <form method="post" style="display:inline">
                         <?= bitrix_sessid_post() ?>
@@ -83,7 +89,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
                         <input
                                 type="hidden"
                                 name="path"
-                                value="<?= MyDiskComponent::normalizePath($file['path']) ?>"
+                                value="<?= PathHelper::normalizePath($file['path']) ?>"
                         >
 
                         <button type="submit">Удалить</button>

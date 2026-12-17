@@ -15,6 +15,13 @@ $arUrlRewrite = [
         'SORT' => 100,
     ],
     [
+        'CONDITION' => '#^/disk/edit/?$#',
+        'RULE' => '',
+        'ID' => '',
+        'PATH' => '/disk/edit/index.php',
+        'SORT' => 99,
+    ],
+    [
         'CONDITION' => '#^/disk/(.*)#',
         'RULE' => 'path=$1',
         'ID' => '',

@@ -2,18 +2,17 @@
 
 use Bitrix\Main\Context;
 use Bitrix\Main\Loader;
+use My\Disk\Helpers\PathHelper;
 use My\Disk\Services\YandexDiskService;
 
 if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-final class MyDiskComponent extends CBitrixComponent
+final class MyDiskListComponent extends CBitrixComponent
 {
     private YandexDiskService $service;
     private string $path;
-    private const string APP_FULL_PATH_PREFIX = "disk:/Приложения/CRUD для я.диск/";
-    private const string APP_PATH_PREFIX = "app:/";
 
     public function onPrepareComponentParams($arParams): array
     {
@@ -30,8 +29,9 @@ final class MyDiskComponent extends CBitrixComponent
 
         $request = Context::getCurrent()->getRequest();
 
-        $path = trim((string)$request->getQuery('path'));
-        $this->path = MyDiskComponent::normalizePath($path);
+        $path = trim((string)$request->get('path'));
+
+        $this->path = PathHelper::normalizePath($path);
 
         if ($request->isPost()) {
             if (!check_bitrix_sessid()) {
@@ -54,10 +54,9 @@ final class MyDiskComponent extends CBitrixComponent
 
             LocalRedirect($request->getRequestUri());
         }
-
-        $this->arResult['FILES'] = $this->service->getFiles($this->addAppPrefixToPath($this->path));
-        $this->arResult['CURRENT_PATH'] = $this->addAppPrefixToPath($this->path);
-        $this->arResult['PARENT_PATH'] = $this->getParentPath($this->path);
+        $this->arResult['FILES'] = $this->service->getFiles(PathHelper::addAppPrefixToPath($this->path));
+        $this->arResult['CURRENT_PATH'] = PathHelper::addAppPrefixToPath($this->path);
+        $this->arResult['PARENT_PATH'] = PathHelper::getParentPath($this->path);
 
         $this->includeComponentTemplate();
     }
@@ -68,49 +67,21 @@ final class MyDiskComponent extends CBitrixComponent
 
         $this->service->uploadFile(
             $formResult['local_path'],
-            $this->addAppPrefixToPath($filePath)
+            PathHelper::addAppPrefixToPath($filePath)
         );
     }
 
     private function deleteFile(array $formResult): void
     {
-        $this->service->deleteFile($this->addAppPrefixToPath($formResult['path']));
+        $this->service->deleteFile(PathHelper::addAppPrefixToPath($formResult['path']));
     }
 
-    public static function getParentPath(string $path): ?string
-    {
-        if ($path === '') {
-            return null;
-        }
-
-        $parentPath = dirname($path);
-
-        return $parentPath === '.' ? '' : $parentPath;
-    }
 
     private function createDirectory(array $formResult): void
     {
-        $remotePath = $this->path . '/' . $formResult['directory_name'];
+        $remotePath = $this->path . $formResult['directory_name'];
 
-        $this->service->createDirectory($this->addAppPrefixToPath($remotePath));
-    }
-
-    public static function normalizePath(string $path): string
-    {
-        if (str_starts_with($path, self::APP_PATH_PREFIX)) {
-            $path = substr($path, 5);
-        } elseif (str_starts_with($path, self::APP_FULL_PATH_PREFIX)) {
-            $path = substr($path, strlen(self::APP_FULL_PATH_PREFIX));
-        } elseif (str_starts_with($path, 'disk:/')) {
-            throw new \InvalidArgumentException('Недопустимый путь');
-        }
-
-        return rtrim($path, '/');
-    }
-
-    private function addAppPrefixToPath(string $path): string
-    {
-        return self::APP_PATH_PREFIX . $path;
+        $this->service->createDirectory(PathHelper::addAppPrefixToPath($remotePath));
     }
 
     private function validateDeleteForm(\Bitrix\Main\HttpRequest $request): array

@@ -58,4 +58,60 @@ class YandexDiskService
 
         return (bool)$resource->create();
     }
+
+    public function getFileContent(string $path): string
+    {
+        $resource = $this->disk->getResource($path);
+
+        $stream = fopen('php://temp', 'w+b');
+
+        if (!$stream) {
+            throw new \RuntimeException('Не удалось создать временный поток');
+        }
+
+        try {
+            $resource->download($stream);
+
+            rewind($stream);
+
+            $content = stream_get_contents($stream);
+
+            if (!$content) {
+                throw new \RuntimeException('Не удалось прочитать содержимое файла');
+            }
+
+            return $content;
+        } finally {
+            fclose($stream);
+        }
+    }
+
+    public function updateFileContent(string $path, string $content): void
+    {
+        $tempFile = tempnam(sys_get_temp_dir(), 'yandex_');
+
+        if (!$tempFile) {
+            throw new \RuntimeException('Не удалось создать временный файл');
+        }
+
+        try {
+            $result = file_put_contents($tempFile, $content, LOCK_EX);
+
+            if (!$result) {
+                throw new \RuntimeException('Не удалось записать содержимое файла');
+            }
+
+            $resource = $this->disk->getResource($path);
+
+            $uploaded = $resource->upload($tempFile, true);
+
+            if (!$uploaded) {
+                throw new \RuntimeException('Не удалось обновить файл на Яндекс.Диске');
+            }
+        } finally {
+            if (file_exists($tempFile)) {
+                unlink($tempFile);
+            }
+        }
+    }
 }
